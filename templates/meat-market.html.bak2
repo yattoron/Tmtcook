@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>精肉市場 · 溱溱有味</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    body { margin: 0; background: #f5efe6; }
+    .menu-wrap { position: fixed; top: 1rem; left: 1rem; z-index: 100; }
+    .menu-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,254,249,0.95); border: 1px solid rgba(212,165,116,0.4); font-size: 1.3rem; cursor: pointer; }
+    .menu-dropdown { display: none; position: absolute; top: 50px; left: 0; background: #fffef9; border-radius: 8px; box-shadow: 0 4px 16px rgba(74,63,53,0.15); min-width: 140px; }
+    .menu-dropdown.show { display: block; }
+    .menu-dropdown a { display: block; padding: 0.7rem 1.2rem; color: #4a3f35; text-decoration: none; }
+    .menu-dropdown a:hover { background: #f8f4ec; }
+    .market-container { max-width: 1200px; margin: 2rem auto; position: relative; }
+    .market-bg { width: 100%; display: block; border-radius: 8px; }
+    .stall-link { position: absolute; background: transparent; cursor: pointer; }
+    .stall-link:hover { background: rgba(255,255,255,0.2); }
+    .back-link { display: block; text-align: center; margin: 1rem; color: #c47a5a; }
+  </style>
+</head>
+<body>
+  <div class="menu-wrap">
+    <button class="menu-btn" id="menu-btn">☰</button>
+    <div class="menu-dropdown" id="menu-dropdown">
+      <a href="/">首頁</a>
+      <a href="/menu">私房菜菜單</a>
+      <a href="/supermarket">超級市場</a>
+      <a href="/about">關於我們</a>
+      <a href="/memories">Memories</a>
+    </div>
+  </div>
+  <a href="/supermarket" class="back-link">← 返回超級市場</a>
+  <div class="market-container">
+    <img src="/static/meat-market.png" alt="精肉市場" class="market-bg">
+    <a href="/market/meat?type=chicken" class="stall-link" style="top:15%;left:5%;width:20%;height:15%;"></a>
+    <a href="/market/meat?type=beef" class="stall-link" style="top:15%;left:28%;width:20%;height:15%;"></a>
+    <a href="/market/meat?type=pork" class="stall-link" style="top:15%;left:52%;width:20%;height:15%;"></a>
+    <a href="/market/meat?type=lamb" class="stall-link" style="top:15%;left:75%;width:20%;height:15%;"></a>
+  </div>
+  <script>
+    document.getElementById('menu-btn').onclick = function(e) {
+      e.stopPropagation();
+      document.getElementById('menu-dropdown').classList.toggle('show');
+    };
+    document.onclick = function() {
+      document.getElementById('menu-dropdown').classList.remove('show');
+    };
+  </script>
+</body>
+</html>

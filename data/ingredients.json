@@ -1,0 +1,32 @@
+[
+  {
+    "id": "534659c4",
+    "name": "雞蛋",
+    "filename": "ing_09267582.png",
+    "department": "grocery",
+    "description": "夢王蛋：\r\ndonki 特價 : $44.9/10pcs",
+    "recipes": []
+  },
+  {
+    "id": "a4daef1b",
+    "name": "雞腎（砂肝）",
+    "filename": "ing_cfe06c7b.png",
+    "department": "meat",
+    "meat_type": "chicken",
+    "description": "爽口好有texture，淡內臟味\r\n\r\n佢兩側有筋膜，底都有一塊",
+    "recipes": []
+  },
+  {
+    "id": "291f836b",
+    "name": "白松露",
+    "filename": "ing_223f41f9.png",
+    "department": "produce",
+    "seafood_type": "",
+    "meat_type": "",
+    "produce_type": "mushroom",
+    "description": "錢",
+    "recipes": [
+      "4734bf4a"
+    ]
+  }
+]

@@ -30,15 +30,7 @@
   </style>
 </head>
 <body>
-  <div class="menu-wrap">
-    <button class="menu-btn" id="menu-btn">☰</button>
-    <div class="menu-dropdown" id="menu-dropdown">
-      <a href="/">首頁</a>
-      <a href="/menu">私房菜菜單</a>
-      <a href="/about">關於我們</a>
-      <a href="/memories">Memories</a>
-    </div>
-  </div>
+  <!-- MENU -->
 
   <h1>溱溱有味</h1>
   <button id="play-btn" style="background:none;border:none;font-size:2rem;cursor:pointer;margin-top:1rem;">🔇</button>
@@ -67,5 +59,21 @@
       document.getElementById('menu-dropdown').classList.remove('show');
     };
   </script>
+
+<div id="menu-container"></div>
+<script>
+fetch("/_menu.html").then(r=>r.text()).then(html=>{
+  document.getElementById("menu-container").innerHTML = html;
+  const btn = document.getElementById("menu-btn");
+  const drop = document.getElementById("menu-dropdown");
+  if(btn && drop){
+    btn.onclick = () => drop.classList.toggle("show");
+    document.addEventListener("click", e => {
+      if(!btn.contains(e.target) && !drop.contains(e.target)) drop.classList.remove("show");
+    });
+  }
+});
+</script>
+
 </body>
 </html>

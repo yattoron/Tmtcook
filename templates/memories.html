@@ -6,109 +6,131 @@
   <title>Memories · 溱溱有味</title>
   <link rel="stylesheet" href="/static/css/style.css">
   <style>
-    body { background: #f5efe6; margin: 0; }
-    .menu-wrap { position: fixed; top: 1rem; left: 1rem; z-index: 100; }
-    .menu-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,254,249,0.95); border: 1px solid rgba(212,165,116,0.4); font-size: 1.3rem; cursor: pointer; box-shadow: 0 2px 8px rgba(74,63,53,0.12); }
-    .menu-dropdown { display: none; position: absolute; top: 50px; left: 0; background: #fffef9; border-radius: 8px; box-shadow: 0 4px 16px rgba(74,63,53,0.15); overflow: hidden; min-width: 140px; }
-    .menu-dropdown.show { display: block; }
-    .menu-dropdown a { display: block; padding: 0.7rem 1.2rem; color: #4a3f35; text-decoration: none; font-size: 0.95rem; }
-    .menu-dropdown a:hover { background: #f8f4ec; }
-    .memories-header { text-align: center; padding: 3rem 1rem 1rem; }
-    .memories-header h1 { font-family: 'ZCOOL XiaoWei', 'Noto Serif TC', serif; font-size: 2rem; color: #4a3f35; margin: 0; }
-    .photo-wall { max-width: 1000px; margin: 2rem auto; padding: 2rem 1rem; position: relative; }
-    .string { position: absolute; top: 40px; left: 5%; right: 5%; height: 2px; background: #c4b8a8; z-index: 1; }
-    .photos { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 1rem; padding-top: 20px; }
-    .polaroid { width: 160px; background: #fff; padding: 8px 8px 28px; box-shadow: 2px 4px 12px rgba(74,63,53,0.15); transform: rotate(var(--rot, 0deg)); transition: transform 0.3s; position: relative; z-index: 2; cursor: pointer; }
-    .polaroid:hover { transform: rotate(0deg) scale(1.05); z-index: 10; }
-    .polaroid img { width: 100%; height: 140px; object-fit: cover; display: block; }
-    .clip { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 16px; height: 20px; background: #d4a574; border-radius: 2px 2px 0 0; z-index: 3; }
-    .clip::after { content: ''; position: absolute; bottom: 0; left: 3px; right: 3px; height: 8px; background: #c47a5a; border-radius: 0 0 2px 2px; }
-    .back-link { display: block; text-align: center; margin: 2rem 0; color: #c47a5a; text-decoration: none; }
-    .empty-msg { text-align: center; color: #999; padding: 3rem; }
-    .mem-lb { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(20,15,10,0); z-index: 500; align-items: center; justify-content: center; transition: background 0.6s ease; }
-    .mem-lb-content { transform: scale(0.85); opacity: 0; transition: transform 0.6s ease, opacity 0.6s ease; text-align: center; }
-    .mem-lb .pola-lg { width: 420px; background: #fff; padding: 14px 14px 48px; box-shadow: 0 12px 40px rgba(0,0,0,0.5); margin: 0 auto; position: relative; }
-    .mem-lb .pola-lg img { width: 100%; height: 360px; object-fit: cover; display: block; }
-    .mem-date { position: absolute; bottom: 14px; left: 18px; color: #333; font-family: 'ZCOOL XiaoWei', cursive; font-size: 1rem; }
-    .mem-note { 
-      position: absolute; 
-      bottom: 14px; 
-      right: 18px; 
-      color: #333; 
-      font-family: 'ZCOOL XiaoWei', cursive; 
-      font-size: 0.9rem; 
-      text-align: right;
-      max-width: 180px;
-    }
-    .mem-close { position: absolute; top: 1rem; right: 1rem; background: rgba(255,254,249,0.2); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; }
+    .wall-bg { position: fixed; top: 90px; left: 0; width: 100vw; height: calc(100vh - 90px); background: #fafaf5; background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 6px 6px; z-index: 0; pointer-events: none; }
+    .viewport { position: fixed; top: 90px; left: 0; width: 100vw; height: calc(100vh - 90px); overflow: hidden; z-index: 1; cursor: grab; }
+    .viewport.panning { cursor: grabbing; }
+    .wall { position: absolute; width: 3600px; height: 1600px; background: #fafaf5; border: 28px solid #8b5e3c; box-shadow: inset 0 0 0 4px #c4a484, 0 0 0 6px #5c4033, 0 8px 30px rgba(0,0,0,0.25); box-sizing: border-box; }
+    .polaroid { position: absolute; background: white; padding: 10px 10px 42px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); cursor: move; user-select: none; transition: box-shadow 0.2s ease; }
+    .polaroid:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.3); z-index: 100 !important; }
+    .polaroid img { width: 180px; height: 180px; object-fit: cover; display: block; pointer-events: none; transition: transform 0.2s ease; }
+    .polaroid:hover img { transform: scale(1.08); }
+    .polaroid .date-label { position: absolute; bottom: 6px; left: 8px; font-family: 'ZCOOL XiaoWei', cursive; font-size: 0.75rem; color: #333; }
+    .handle-rotate { position: absolute; top: -8px; right: -8px; width: 16px; height: 16px; background: #d4a574; border-radius: 50%; cursor: grab; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 11px; color: white; font-weight: bold; }
+    .handle-scale { position: absolute; bottom: -8px; left: -8px; width: 16px; height: 16px; background: #8b7355; border-radius: 50%; cursor: nwse-resize; z-index: 5; }
+    .handle-layer { position: absolute; top: -8px; left: -8px; width: 16px; height: 16px; background: #6b5b4f; border-radius: 50%; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; font-weight: bold; }
+    .memories-header { position: fixed; top: 20px; left: 0; width: 100%; text-align: center; z-index: 10; }
+    .mem-lb { display: none; position: fixed; inset: 0; background: rgba(15,12,8,0.94); z-index: 100; align-items: center; justify-content: center; }
+    .pola-lg { background: white; padding: 12px 12px 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+    .pola-lg img { max-width: 70vw; max-height: 70vh; display: block; }
+    .mem-close { position: absolute; top: 20px; right: 30px; background: none; border: none; color: white; font-size: 2.5rem; cursor: pointer; }
+    .mem-date, .mem-note { text-align: center; margin-top: 8px; font-family: 'ZCOOL XiaoWei', cursive; color: #333; }
+    .back-link { position: fixed; bottom: 20px; left: 20px; z-index: 10; }
+    #draw-toolbar { position: fixed; top: 100px; right: 20px; background: white; border: 1px solid #d4a574; border-radius: 8px; padding: 10px; z-index: 20; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .tool-btn { padding: 6px 10px; border: 1px solid #d4a574; background: #fafaf5; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    .tool-btn.active { background: #e8d5c0; }
+    #draw-canvas { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 2; }
   </style>
 </head>
 <body>
-  <div class="menu-wrap">
-    <button class="menu-btn" id="menu-btn">☰</button>
-    <div class="menu-dropdown" id="menu-dropdown">
-      <a href="/">首頁</a>
-      <a href="/menu">私房菜菜單</a>
-      <a href="/about">關於我們</a>
-      <a href="/memories">Memories</a>
+<div id="menu-container"></div>
+<div class="memories-header"><h1>Memories</h1></div>
+<div class="wall-bg"></div>
+<div class="viewport" id="viewport">
+  <div class="wall" id="wall">
+    <canvas id="draw-canvas"></canvas>
+    <!-- PHOTOS_PLACEHOLDER -->
+  </div>
+</div>
+<div id="draw-toolbar">
+  <button id="tool-pen" class="tool-btn" title="畫筆">✏️</button>
+  <button id="tool-highlighter" class="tool-btn" title="螢光筆">🖍</button>
+  <button id="tool-text" class="tool-btn" title="文字">T</button>
+  <button id="tool-eraser" class="tool-btn" title="擦膠">🧹</button>
+  <div id="eraser-size-wrap" style="display:none;align-items:center;gap:4px;">
+    <span style="font-size:12px;">大小</span>
+    <input type="range" id="eraser-size" min="10" max="60" value="24" style="width:80px;">
+  </div>
+  <input type="color" id="draw-color" value="#333333" title="顏色" style="width:100%;height:32px;border:none;cursor:pointer;">
+</div>
+<a href="/" class="back-link">← 返回首頁</a>
+<div class="mem-lb" id="mem-lb">
+  <button class="mem-close" id="mem-close">×</button>
+  <div>
+    <div class="pola-lg">
+      <img src="" alt="" id="mem-img">
+      <div class="mem-date" id="mem-date"></div>
+      <div class="mem-note" id="mem-note"></div>
     </div>
   </div>
-  <div class="memories-header"><h1>Memories</h1></div>
-  <div class="photo-wall">
-    <div class="string"></div>
-    <div class="photos" id="photos"><!-- PHOTOS_PLACEHOLDER --></div>
-  </div>
-  <a href="/" class="back-link">← 返回首頁</a>
-
-  <div class="mem-lb" id="mem-lb">
-    <button class="mem-close" id="mem-close">×</button>
-    <div class="mem-lb-content">
-      <div class="pola-lg">
-        <img src="" alt="" id="mem-img">
-        <div class="mem-date" id="mem-date"></div>
-        <div class="mem-note" id="mem-note"></div>
-      </div>
-  </div>
-
-  <script>
-    document.getElementById('menu-btn').onclick = function(e) {
-      e.stopPropagation();
-      document.getElementById('menu-dropdown').classList.toggle('show');
-    };
-    document.onclick = function() {
-      document.getElementById('menu-dropdown').classList.remove('show');
-    };
-
-    var lb = document.getElementById('mem-lb');
-    var img = document.getElementById('mem-img');
-    var dateEl = document.getElementById('mem-date');
-    var noteEl = document.getElementById('mem-note');
-    var content = lb.querySelector('.mem-lb-content');
-
-    var polas = document.querySelectorAll('.polaroid');
-    for (var i = 0; i < polas.length; i++) {
-      polas[i].onclick = function() {
-        img.src = this.getAttribute('data-src') || '';
-        dateEl.textContent = this.getAttribute('data-date') || '';
-        noteEl.textContent = this.getAttribute('data-note') || '';
-        lb.style.display = 'flex';
-        setTimeout(function() {
-          lb.style.background = 'rgba(20,15,10,0.92)';
-          content.style.transform = 'scale(1)';
-          content.style.opacity = '1';
-        }, 20);
-      };
-    }
-
-    function closeLb() {
-      lb.style.background = 'rgba(20,15,10,0)';
-      content.style.transform = 'scale(0.85)';
-      content.style.opacity = '0';
-      setTimeout(function() { lb.style.display = 'none'; }, 600);
-    }
-    document.getElementById('mem-close').onclick = closeLb;
-    lb.onclick = function(e) { if (e.target === lb) closeLb(); };
-    document.onkeydown = function(e) { if (e.key === 'Escape') closeLb(); };
-  </script>
+</div>
+<script>
+var viewport = document.getElementById('viewport');
+var wall = document.getElementById('wall');
+var camX = 0, camY = 0, camScale = 0.45;
+var wallW = 3600, wallH = 1600;
+function updateCam() { wall.style.transform = 'translate(' + (-camX) + 'px,' + (-camY) + 'px) scale(' + camScale + ')'; wall.style.transformOrigin = '0 0'; }
+function resetView() { camScale = 0.45; camX = (wallW * camScale - window.innerWidth) / 2; camY = (wallH * camScale - window.innerHeight) / 2 + 40; updateCam(); }
+resetView();
+viewport.addEventListener('wheel', function(e) { e.preventDefault(); var oldScale = camScale; camScale = Math.max(0.35, Math.min(1.8, camScale * (e.deltaY > 0 ? 0.92 : 1.08))); var rect = viewport.getBoundingClientRect(); var mx = e.clientX - rect.left; var my = e.clientY - rect.top; camX = (camX + mx) * (camScale / oldScale) - mx; camY = (camY + my) * (camScale / oldScale) - my; var maxX = Math.max(0, wallW * camScale - window.innerWidth + 100); var maxY = Math.max(0, wallH * camScale - window.innerHeight + 100); camX = Math.max(-50, Math.min(maxX, camX)); camY = Math.max(-50, Math.min(maxY, camY)); updateCam(); }, { passive: false });
+var panning = false, startX, startY, startCamX, startCamY;
+viewport.addEventListener('mousedown', function(e) { if (e.target.closest('.polaroid') || e.button !== 0 || currentTool) return; panning = true; viewport.classList.add('panning'); startX = e.clientX; startY = e.clientY; startCamX = camX; startCamY = camY; });
+document.addEventListener('mousemove', function(e) { if (!panning) return; camX = startCamX - (e.clientX - startX); camY = startCamY - (e.clientY - startY); var maxX = Math.max(0, wallW * camScale - window.innerWidth + 100); var maxY = Math.max(0, wallH * camScale - window.innerHeight + 100); camX = Math.max(-50, Math.min(maxX, camX)); camY = Math.max(-50, Math.min(maxY, camY)); updateCam(); });
+document.addEventListener('mouseup', function() { panning = false; viewport.classList.remove('panning'); });
+var canvas = document.getElementById('draw-canvas');
+var ctx = canvas.getContext('2d');
+var drawing = false;
+var currentTool = null;
+var drawColor = '#333333';
+var eraserSize = 24;
+function resizeCanvas() { canvas.width = wallW; canvas.height = wallH; canvas.style.width = wallW + 'px'; canvas.style.height = wallH + 'px'; }
+resizeCanvas();
+document.getElementById('draw-color').onchange = function() { drawColor = this.value; };
+document.getElementById('eraser-size').oninput = function() { eraserSize = parseInt(this.value); };
+function setTool(tool) {
+  currentTool = (currentTool === tool) ? null : tool;
+  document.querySelectorAll('.tool-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('eraser-size-wrap').style.display = 'none';
+  if (currentTool) {
+    document.getElementById('tool-' + tool).classList.add('active');
+    canvas.style.pointerEvents = 'auto';
+    if (tool === 'pen') viewport.style.cursor = 'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\'><text y=\'20\' font-size=\'20\'>✏️</text></svg>") 4 20, crosshair';
+    else if (tool === 'highlighter') viewport.style.cursor = 'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\'><text y=\'20\' font-size=\'20\'>🖍</text></svg>") 4 20, crosshair';
+    else if (tool === 'text') viewport.style.cursor = 'text';
+    else if (tool === 'eraser') { viewport.style.cursor = 'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\'><text y=\'20\' font-size=\'20\'>🧹</text></svg>") 4 20, crosshair'; document.getElementById('eraser-size-wrap').style.display = 'flex'; }
+  } else { canvas.style.pointerEvents = 'none'; viewport.style.cursor = 'grab'; }
+}
+document.getElementById('tool-pen').onclick = function() { setTool('pen'); };
+document.getElementById('tool-highlighter').onclick = function() { setTool('highlighter'); };
+document.getElementById('tool-text').onclick = function() { setTool('text'); };
+document.getElementById('tool-eraser').onclick = function() { setTool('eraser'); };
+canvas.onmousedown = function(e) {
+  if (!currentTool) return;
+  var rect = canvas.getBoundingClientRect();
+  var x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  var y = (e.clientY - rect.top) * (canvas.height / rect.height);
+  if (currentTool === 'text') { var text = prompt('輸入文字：'); if (text) { ctx.fillStyle = drawColor; ctx.font = '28px "ZCOOL XiaoWei", cursive'; ctx.fillText(text, x, y); } setTool(null); return; }
+  drawing = true; ctx.beginPath(); ctx.moveTo(x, y);
+  if (currentTool === 'pen') { ctx.strokeStyle = drawColor; ctx.lineWidth = 4; ctx.globalAlpha = 1; }
+  else if (currentTool === 'highlighter') { ctx.strokeStyle = drawColor; ctx.lineWidth = 22; ctx.globalAlpha = 0.35; }
+  else if (currentTool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = eraserSize; }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+};
+canvas.onmousemove = function(e) { if (!drawing) return; var rect = canvas.getBoundingClientRect(); var x = (e.clientX - rect.left) * (canvas.width / rect.width); var y = (e.clientY - rect.top) * (canvas.height / rect.height); ctx.lineTo(x, y); ctx.stroke(); };
+canvas.onmouseup = function() { drawing = false; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
+canvas.onmouseleave = canvas.onmouseup;
+var saved = JSON.parse(localStorage.getItem('polaroidPositions') || '{}');
+document.querySelectorAll('.polaroid').forEach(function(pola, i) {
+  var id = pola.getAttribute('data-src') || i;
+  if (saved[id]) { pola.style.left = saved[id].left; pola.style.top = saved[id].top; pola.style.transform = saved[id].transform || ''; if (saved[id].zIndex) pola.style.zIndex = saved[id].zIndex; var img = pola.querySelector('img'); if (img && saved[id].imgWidth) { img.style.width = saved[id].imgWidth; img.style.height = saved[id].imgHeight; } }
+  pola.onmousedown = function(e) { if (e.button !== 0 || e.target.classList.contains('handle-rotate') || e.target.classList.contains('handle-scale') || e.target.classList.contains('handle-layer') || currentTool) return; var self = this; var startLeft = parseFloat(self.style.left || 0); var startTop = parseFloat(self.style.top || 0); var sx = e.clientX; var sy = e.clientY; self.style.zIndex = 999; function mv(ev) { var dx = (ev.clientX - sx) / camScale; var dy = (ev.clientY - sy) / camScale; var newLeft = startLeft + dx; var newTop = startTop + dy; newLeft = Math.max(20, Math.min(wallW - 240, newLeft)); newTop = Math.max(20, Math.min(wallH - 280, newTop)); self.style.left = newLeft + 'px'; self.style.top = newTop + 'px'; } function up() { self.style.zIndex = ''; savePos(); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); } document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); e.preventDefault(); e.stopPropagation(); };
+  var layerHandle = document.createElement('div'); layerHandle.className = 'handle-layer'; layerHandle.innerHTML = '⇅'; layerHandle.title = '點擊提升圖層'; pola.appendChild(layerHandle); layerHandle.onclick = function(e) { e.preventDefault(); e.stopPropagation(); var maxZ = 10; document.querySelectorAll('.polaroid').forEach(function(p) { var z = parseInt(p.style.zIndex || 1); if (z > maxZ) maxZ = z; }); pola.style.zIndex = maxZ + 1; savePos(); };
+  var rotHandle = document.createElement('div'); rotHandle.className = 'handle-rotate'; rotHandle.innerHTML = '↻'; pola.appendChild(rotHandle); rotHandle.onmousedown = function(e) { e.preventDefault(); e.stopPropagation(); var self = pola; var rect = self.getBoundingClientRect(); var cx = rect.left + rect.width / 2; var cy = rect.top + rect.height / 2; rotHandle.style.background = '#b8956a'; function mv(ev) { var angle = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; self.style.transform = 'rotate(' + angle + 'deg)'; } function up() { rotHandle.style.background = '#d4a574'; savePos(); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); } document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); };
+  var scaleHandle = document.createElement('div'); scaleHandle.className = 'handle-scale'; pola.appendChild(scaleHandle); scaleHandle.onmousedown = function(e) { e.preventDefault(); e.stopPropagation(); var self = pola; var startDist = 0; var startScale = 1; var img = self.querySelector('img'); var baseW = 180; function mv(ev) { var rect = self.getBoundingClientRect(); var cx = rect.left + rect.width / 2; var cy = rect.top + rect.height / 2; var dist = Math.hypot(ev.clientX - cx, ev.clientY - cy); if (!startDist) { startDist = dist; startScale = parseFloat(img.style.width) / baseW || 1; } var newScale = Math.max(0.5, Math.min(2.5, startScale * dist / startDist)); img.style.width = (baseW * newScale) + 'px'; img.style.height = (baseW * newScale) + 'px'; } function up() { savePos(); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); } document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); };
+  pola.ondblclick = function() { document.getElementById('mem-img').src = this.getAttribute('data-src') || ''; document.getElementById('mem-date').textContent = this.getAttribute('data-date') || ''; document.getElementById('mem-note').textContent = this.getAttribute('data-note') || ''; document.getElementById('mem-lb').style.display = 'flex'; };
+});
+function savePos() { var d = {}; document.querySelectorAll('.polaroid').forEach(function(p, i) { var id = p.getAttribute('data-src') || i; var img = p.querySelector('img'); d[id] = { left: p.style.left, top: p.style.top, transform: p.style.transform, zIndex: p.style.zIndex || '', imgWidth: img ? img.style.width : '', imgHeight: img ? img.style.height : '' }; }); localStorage.setItem('polaroidPositions', JSON.stringify(d)); }
+document.getElementById('mem-close').onclick = function() { document.getElementById('mem-lb').style.display = 'none'; };
+document.getElementById('mem-lb').onclick = function(e) { if (e.target.id === 'mem-lb') this.style.display = 'none'; };
+</script>
 </body>
 </html>

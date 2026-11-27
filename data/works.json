@@ -4,7 +4,7 @@
     "title": "韓式燉牛小排",
     "filename": "韓式燉牛小排.png",
     "created_at": "2026-11-19",
-    "steps": "",
+    "steps": "清洗＋汆水：\r\n1.凍水浸幾次，好多碎骨會洗乾淨\r\n2.熱糖水汆水，唔好蓋蓋，有浮末開始煮五分鐘到熟\r\n3.凍水過水＋洗乾淨啲肉碎\r\n\r\n預備醬料：\r\n1.半個洋蔥＋半個梨 Blend爛，淨係要汁唔要渣\r\n2.一杯醬油\r\n3.半杯味醂\r\n4.半杯紅糖\r\n5.一匙蒜末\r\n6.一匙薑末\r\n\r\n煮：\r\n醬料＋加水蓋面+再加乾辣椒兩大條&甘草一大片\r\n中火燉40分鐘 \r\n\r\n加入配料轉細火燉多 30分鐘\r\n1.紅蘿蔔一條\r\n2.粟子五粒\r\n3.冬菇五粒\r\n4.紅棗五粒\r\n\r\n燉完辣椒大蔥倒入焗一陣\r\n落色水芝蔴\r\n\r\n可加：\r\n- 年糕\r\n- 薯粉\r\n- 薯仔",
     "likes": 3,
     "comments": [],
     "category": "主食",
@@ -13,8 +13,9 @@
       "燉煮"
     ],
     "country": "韓國",
-    "season": "",
-    "description": ""
+    "season": "秋,冬",
+    "description": "",
+    "ingredients": []
   },
   {
     "id": "2",
@@ -35,7 +36,7 @@
   },
   {
     "id": "cb0e64ec",
-    "title": "9876",
+    "title": "招牌脆皮雞扒",
     "season": "",
     "filename": "9876.png",
     "created_at": "2026-11-20",
@@ -45,7 +46,8 @@
     "category": "小食",
     "tags": [],
     "country": "Fusion",
-    "description": ""
+    "description": "",
+    "ingredients": []
   },
   {
     "id": "e89e446f",
@@ -59,7 +61,8 @@
     "tags": [],
     "country": "泰國",
     "season": "",
-    "description": "泰好味道"
+    "description": "泰好味道",
+    "ingredients": []
   },
   {
     "id": "4734bf4a",
@@ -98,20 +101,39 @@
     "tags": [],
     "country": "法國",
     "season": "秋",
-    "description": "唔好講性價比"
+    "description": "唔好講性價比",
+    "ingredients": [
+      "291f836b"
+    ]
   },
   {
     "id": "01096ed5",
-    "title": "21",
+    "title": "鹽燒厚白鱔",
     "filename": "21.png",
     "created_at": "2026-11-20",
-    "steps": "132",
+    "steps": "",
     "likes": 4,
     "comments": [],
     "category": "前菜",
     "tags": [],
     "country": "日本",
-    "season": "春,夏,秋,冬",
-    "description": "3333"
+    "season": "",
+    "description": "",
+    "ingredients": []
+  },
+  {
+    "id": "d01d921d",
+    "title": "熱朱古力 配曲奇",
+    "filename": "a7da1773.png",
+    "created_at": "2026-11-22",
+    "steps": "可配：\r\n\r\n肉桂卷\r\n\r\n鹹香、奶香嘢\r\n\r\n棉花糖\r\n\r\n肉桂粉/海鹽灑喺面",
+    "likes": 0,
+    "comments": [],
+    "category": "甜品",
+    "tags": [],
+    "country": "Fusion",
+    "season": "秋,冬",
+    "description": "凍冰冰飲，巧C伏",
+    "ingredients": []
   }
 ]

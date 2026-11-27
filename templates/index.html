@@ -431,15 +431,7 @@
 <body>
   <div class="season-effect" id="season-effect"></div>
 
-  <div class="menu-wrap">
-    <button class="menu-btn" id="menu-btn">☰</button>
-    <div class="menu-dropdown" id="menu-dropdown">
-      <a href="/">首頁</a>
-      <a href="/menu">私房菜菜單</a>
-      <a href="/about">關於我們</a>
-      <a href="/memories">Memories</a>
-    </div>
-  </div>
+  <!-- MENU -->
 
   <div class="search-wrap">
     <input type="text" id="search-input" placeholder="搜尋菜色..." autocomplete="off">
@@ -512,13 +504,19 @@
             <div class="desc-title">菜色簡介</div>
             <div class="description-content" id="lightbox-desc"></div>
           </div>
-          <div class="page steps" id="page-steps">
-            <div class="title-row">
-              <h2>煮食步驟</h2>
-              <button class="steps-toggle" id="steps-toggle-back">返回</button>
-            </div>
-            <div class="steps-content" id="steps-content"></div>
-          </div>
+            <div class="desc-title" style="margin-top:1rem;">使用食材</div>
+            <div id="lightbox-ingredients" style="font-size:0.95rem;"></div>
+<div class="page steps" id="page-steps">
+  <div class="title-row">
+    <h2>煮食步驟</h2>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <button class="steps-toggle" id="steps-toggle-back">返回</button>
+      <button class="steps-toggle" id="ingredients-toggle">所需食材</button>
+    </div>
+  </div>
+  <div class="steps-content" id="steps-content"></div>
+  <div class="steps-content" id="ingredients-content" style="display:none;"></div>
+</div>
         </div>
       </div>
     </div>
@@ -579,15 +577,18 @@
     }
 
     const SEASON_EMOJI = { "春": "🌸", "夏": "☀️", "秋": "🍂", "冬": "❄️" };
+  const selectedCategories = new Set();
+  const selectedCountries = new Set();
 
     function applyFilters() {
       const keyword = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       document.querySelectorAll('.work-card').forEach(card => {
         const title = (card.dataset.title || '').toLowerCase();
         const searchMatch = !keyword || title.includes(keyword);
-        const catMatch = currentCategory === 'all' || card.dataset.category === currentCategory;
-        const countryMatch = currentCountry === 'all' || card.dataset.country === currentCountry;
-        const seasonMatch = selectedSeasons.size === 0 || selectedSeasons.has(card.dataset.season || '');
+      const catMatch = selectedCategories.size === 0 || selectedCategories.has(card.dataset.category || '');
+      const countryMatch = selectedCountries.size === 0 || selectedCountries.has(card.dataset.country || '');
+      const cardSeasons = (card.dataset.season || '').split(',').map(s => s.trim()).filter(Boolean);
+      const seasonMatch = selectedSeasons.size === 0 || cardSeasons.some(s => selectedSeasons.has(s));
         if (searchMatch && catMatch && countryMatch && seasonMatch) {
           card.classList.remove('hidden');
         } else {
@@ -627,14 +628,29 @@
       countryToggle.textContent = countryContent.classList.contains('show') ? '國家 ◂' : '國家 ▸';
     });
 
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.filter;
+      if (cat === 'all') {
+        selectedCategories.clear();
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        currentCategory = btn.dataset.filter || 'all';
-        applyFilters();
-      });
+      } else {
+        document.querySelector('.filter-btn[data-filter="all"]').classList.remove('active');
+        if (selectedCategories.has(cat)) {
+          selectedCategories.delete(cat);
+          btn.classList.remove('active');
+        } else {
+          selectedCategories.add(cat);
+          btn.classList.add('active');
+        }
+        if (selectedCategories.size === 0) {
+          document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
+        }
+      }
+      applyFilters();
     });
+  });
 
     const searchInput = document.getElementById('search-input');
     if (searchInput) {
@@ -667,14 +683,29 @@
       });
     });
 
-    document.querySelectorAll('.flag-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+  document.querySelectorAll('.flag-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const country = btn.dataset.country;
+      if (country === 'all') {
+        selectedCountries.clear();
         document.querySelectorAll('.flag-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        currentCountry = btn.dataset.country;
-        applyFilters();
-      });
+      } else {
+        document.querySelector('.flag-btn[data-country="all"]').classList.remove('active');
+        if (selectedCountries.has(country)) {
+          selectedCountries.delete(country);
+          btn.classList.remove('active');
+        } else {
+          selectedCountries.add(country);
+          btn.classList.add('active');
+        }
+        if (selectedCountries.size === 0) {
+          document.querySelector('.flag-btn[data-country="all"]').classList.add('active');
+        }
+      }
+      applyFilters();
     });
+  });
 
     document.querySelectorAll('.work-card').forEach(card => {
       card.addEventListener('click', async (e) => {
@@ -686,6 +717,17 @@
         lightboxImg.alt = card.dataset.title;
         lightboxTitle.textContent = card.dataset.title;
         lightboxDesc.textContent = currentDesc.trim() ? currentDesc : '尚未填寫簡介';
+        var ingredients = card.dataset.ingredients || '';
+        var ingHtml = '';
+        if (ingredients) {
+          ingredients.split(',').forEach(function(ing) {
+            var parts = ing.split('|');
+            if (parts.length >= 2) {
+              ingHtml += '<a href="/market/' + parts[2] + '?open=' + parts[0] + '" style="display:inline-block;margin:0.2rem 0.5rem 0.2rem 0;color:#c47a5a;">' + parts[1] + '</a>';
+            }
+          });
+        }
+        document.getElementById('lightbox-ingredients').innerHTML = ingHtml || '暫無';
         pageSteps.classList.remove('show');
         stepsToggle.classList.remove('active');
         stepsContent.textContent = currentSteps.trim() ? currentSteps : '尚未填寫煮食步驟';
@@ -762,6 +804,27 @@
     }
 
     stepsToggle.addEventListener('click', (e) => {
+const ingredientsToggle = document.getElementById('ingredients-toggle');
+const ingredientsContent = document.getElementById('ingredients-content');
+
+if (ingredientsToggle) {
+  ingredientsToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isShowing = ingredientsContent.style.display !== 'none';
+    if (isShowing) {
+      ingredientsContent.style.display = 'none';
+      stepsContent.style.display = '';
+      ingredientsToggle.classList.remove('active');
+    } else {
+      stepsContent.style.display = 'none';
+      ingredientsContent.style.display = '';
+      ingredientsToggle.classList.add('active');
+      // 顯示食材
+      const ingEl = document.getElementById('lightbox-ingredients');
+      ingredientsContent.innerHTML = ingEl ? ingEl.innerHTML : '暫無所需食材';
+    }
+  });
+}
       e.stopPropagation();
       pageSteps.classList.add('show');
       stepsToggle.classList.add('active');
@@ -825,6 +888,31 @@
         } catch (err) {}
       });
     });
+    // 自動打開指定菜色
+    var urlParams = new URLSearchParams(window.location.search);
+    var openId = urlParams.get('open');
+    if (openId) {
+      var card = document.querySelector('.work-card[data-id="' + openId + '"]');
+      if (card) {
+        setTimeout(function() { card.click(); }, 300);
+      }
+    }
   </script>
+
+<div id="menu-container"></div>
+<script>
+fetch("/_menu.html").then(r=>r.text()).then(html=>{
+  document.getElementById("menu-container").innerHTML = html;
+  const btn = document.getElementById("menu-btn");
+  const drop = document.getElementById("menu-dropdown");
+  if(btn && drop){
+    btn.onclick = () => drop.classList.toggle("show");
+    document.addEventListener("click", e => {
+      if(!btn.contains(e.target) && !drop.contains(e.target)) drop.classList.remove("show");
+    });
+  }
+});
+</script>
+
 </body>
 </html>

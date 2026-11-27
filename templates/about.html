@@ -72,19 +72,11 @@
   </style>
 </head>
 <body>
-  <div class="menu-wrap">
-    <button class="menu-btn" id="menu-btn">☰</button>
-    <div class="menu-dropdown" id="menu-dropdown">
-      <a href="/">首頁</a>
-      <a href="/menu">私房菜菜單</a>
-      <a href="/about">關於我們</a>
-      <a href="/memories">Memories</a>
-    </div>
-  </div>
+  <!-- MENU -->
   <div class="page-wrap">
     <h1>關於我們</h1>
-    <p>溱溱有味，是一份溫柔的美食手帳。</p>
-    <p>這裡記錄著老闆的私房菜，用畫筆把每一道菜的溫度留下來。</p>
+    <p>溱溱有味，MAMAMIA</p>
+    <p>這裡記錄著老闆的私房菜。</p>
     <p>歡迎慢慢翻看，也歡迎留下你的食後感。</p>
     <a href="/" class="back-link">← 返回首頁</a>
   </div>
@@ -97,6 +89,22 @@
       document.getElementById('menu-dropdown').classList.remove('show');
     });
   </script>
+
+
+<div id="menu-container"></div>
+<script>
+fetch("/_menu.html").then(r=>r.text()).then(html=>{
+  document.getElementById("menu-container").innerHTML = html;
+  const btn = document.getElementById("menu-btn");
+  const drop = document.getElementById("menu-dropdown");
+  if(btn && drop){
+    btn.onclick = () => drop.classList.toggle("show");
+    document.addEventListener("click", e => {
+      if(!btn.contains(e.target) && !drop.contains(e.target)) drop.classList.remove("show");
+    });
+  }
+});
+</script>
 
 </body>
 </html>

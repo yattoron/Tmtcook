@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>超級市場 · 溱溱有味</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    body { margin: 0; background: #f5efe6; }
+    .menu-wrap { position: fixed; top: 1rem; left: 1rem; z-index: 100; }
+    .menu-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,254,249,0.95); border: 1px solid rgba(212,165,116,0.4); font-size: 1.3rem; cursor: pointer; }
+    .menu-dropdown { display: none; position: absolute; top: 50px; left: 0; background: #fffef9; border-radius: 8px; box-shadow: 0 4px 16px rgba(74,63,53,0.15); min-width: 140px; }
+    .menu-dropdown.show { display: block; }
+    .menu-dropdown a { display: block; padding: 0.7rem 1.2rem; color: #4a3f35; text-decoration: none; }
+    .menu-dropdown a:hover { background: #f8f4ec; }
+    .market-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      position: relative;
+    }
+    .market-bg {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+    .dept-link {
+      position: absolute;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .dept-link:hover { background: rgba(255,255,255,0.2); }
+    .dept-link span { display: none; }
+    }
+    .dept-link:hover { background: rgba(196,122,90,0.5); }
+    .dept-link span {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fffef9;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      color: #4a3f35;
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-wrap">
+    <button class="menu-btn" id="menu-btn">☰</button>
+    <div class="menu-dropdown" id="menu-dropdown">
+      <a href="/">首頁</a>
+      <a href="/about">關於我們</a>
+      <a href="/menu">私房菜菜單</a>
+      <a href="/supermarket">超級市場</a>
+      <a href="/expiry">食材IOT</a>
+      <a href="/memories">Memories</a>
+    </div>
+  </div>
+
+  <div class="market-container">
+    <img src="/static/supermarket.png" alt="超級市場" class="market-bg">
+    <a href="/meat-market" class="dept-link" style="top:18%;left:9%;width:15%;height:9%;"></a>
+    <a href="/seafood-market" class="dept-link" style="top:21%;left:24%;width:12%;height:10%;"></a>
+    <a href="/produce-market" class="dept-link" style="top:18%;left:44%;width:13%;height:8%;"></a>
+    <a href="/market/seasoning" class="dept-link" style="top:18%;left:66%;width:13%;height:7%;"></a>
+    <a href="/market/grocery" class="dept-link" style="top:18%;left:81%;width:13%;height:8%;"></a>
+  </div>
+
+  <script>
+    document.getElementById('menu-btn').onclick = function(e) {
+      e.stopPropagation();
+      document.getElementById('menu-dropdown').classList.toggle('show');
+    };
+    document.onclick = function() {
+      document.getElementById('menu-dropdown').classList.remove('show');
+    };
+  </script>
+</body>
+</html>
