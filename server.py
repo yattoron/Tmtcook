@@ -1,4 +1,4 @@
-∑#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 溱溱有味 · 美食手帳作品集
 """
